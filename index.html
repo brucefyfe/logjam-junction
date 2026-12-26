@@ -85,7 +85,7 @@ dl{display:grid;grid-template-columns:1fr auto;gap:4px 16px;margin:12px 0 18px}d
 <li><b>Wreck the salmon and coffee trucks.</b> Fish are cash. Every 8 mugs makes your rig twice as fast.</li>
 <li><b>Find the golden tree.</b> It's worth $2 million times your chain, but it hides way out at the edges.</li>
 <li><b>Mind the edges.</b> Go in the water or the canyon and you sit out 3 seconds.</li>
-<li><b>Keep the chain alive.</b> Every new wreck refills the yellow bar. When it runs out, you're done.</li></ul>
+<li><b>Keep the chain alive.</b> Every new wreck refills the yellow bar. Let go for 4 seconds and it stops refilling.</li></ul>
 <button class="go" id="tg">Got it</button></div></div>
 <div class="over" id="pz" hidden><div class="card sign"><h2>Paused</h2><button class="go" id="res">Keep wrecking</button><div class="row"><button class="alt" id="re">Restart</button><button class="alt" id="qt">Quit</button></div></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
@@ -100,7 +100,7 @@ let sd=1;const sr=()=>(sd=(sd*16807)%2147483647)/2147483647;
 /* ---- tuning: change these to change the feel ---- */
 const VIEW=[1300,980],NEAR=[1000,800]; // how much of the map shows on big and small screens: bigger = zoomed out
 const view=i=>NEAR[i]+(VIEW[i]-NEAR[i])*cl((Math.min(vw,vh)-560)/200,0,1);
-const TUNE={launch:19,crawl:.2,crawlMax:3.4,boomR:230,boomRMax:420,boomPush:13,boomPushMax:23,boomPerWreck:.11,boomRamp:.07,pumpTaps:12,pumpMs:1700,chainStart:7,chainEnd:.3,squeeze:38,clearRoad:7,clearOff:11,rebuild:40,police:1.5e7,army:6e7,shell:21,naughty:[4e7,1.5e8],respawn:3};
+const TUNE={launch:19,crawl:.2,crawlMax:3.4,boomR:230,boomRMax:420,boomPush:13,boomPushMax:23,boomPerWreck:.11,boomRamp:.07,pumpTaps:12,pumpMs:1700,chainStart:7,chainEnd:.3,squeeze:38,clearRoad:7,clearOff:11,rebuild:40,police:1.5e7,army:6e7,shell:21,naughty:[4e7,1.5e8],idle:4,respawn:3};
 const T={ // length, width, dollar value, density, spawn weight
  hatch:[74,38,9000,1,5],wagon:[88,40,14000,1.1,5],pickup:[94,42,22000,1.3,5],van:[98,44,18000,1.3,3],camper:[126,50,48000,1.4,1.6],
  bus:[170,50,95000,1.7,1],logs:[190,50,80000,1.8,1.5],tanker:[180,50,120000,1.6,1.3],fish:[126,48,36000,1.4,1.3],plow:[120,50,70000,2.4,0],catch:[200,50,150000,1.9,0],balls:[200,50,150000,1.9,0],gifts:[200,50,150000,1.9,0],magic:[150,50,110000,1.6,0],spruce:[94,42,32000,1.3,0],coffee:[150,50,110000,1.6,0],
@@ -115,7 +115,7 @@ const LV=[
   paint:['#14305c','#14305c','#5fc22e','#8b98a5','#e6e9ec','#2f6fa8','#3a4148','#c8412f'],field:[1640,440,300,160],
   rows:[[480,1060,605,1],[480,1060,480,-1],[460,640,990,-1],[460,640,1112,1],[480,1060,1345,1],[1375,1960,990,-1],[1375,1960,1112,1]],
   isle:[[445,412],[1935,345],[418,540],[700,395],[870,395],[405,1050],[705,1000],[470,1240],[590,1235],[700,1268],[900,1262],[1345,1230],[1512,1195],[1705,1195],[1905,1195],[2010,1050]]},
- {n:'Jingle Junction',d:'Santa takes the wheel',xmas:1,night:1,grass:'#c3d5e6',g2:'#d3e2ef',tree:['#1c4a35','#2f6f49','#eef6fa'],road:'#4b5563',curb:'#eaf2f8',path:'#a3b6c8',vx:[1200],start:[800,1130],gap:1.0,air:.032,cy:800,stars:[1.5e7,1e8,2.5e8],stable:[690,500],rink:[1840,1105,145,88],
+ {n:'Jingle Junction',d:'Santa takes the wheel',xmas:1,months:[11,12,1],night:1,grass:'#c3d5e6',g2:'#d3e2ef',tree:['#1c4a35','#2f6f49','#eef6fa'],road:'#4b5563',curb:'#eaf2f8',path:'#a3b6c8',vx:[1200],start:[800,1130],gap:1.0,air:.032,cy:800,stars:[1.5e7,1e8,2.5e8],stable:[690,500],rink:[1840,1105,145,88],
   paint:['#b8323a','#2f7a4f','#e9eef0','#3a4148','#c9a24a','#3f6fa0','#8d2f3a']}];
 const cross=L=>L.free?[]:L.vx; // side roads, none on the freeway
 // places that swallow the rig: open water at the ferry, the canyon on the pass
@@ -241,7 +241,7 @@ function ground(i){const L=LV[i],c=mk(W,H),x=c.getContext('2d');sd=77+i*31;x.fil
 /* ---- state ---- */
 const eng=Engine.create({gravity:{x:0,y:0}}),world=eng.world;
 let lvl=0,st='menu',gc,gx,bots=[],props=[],trees=[],parts=[],texts=[],ev=[],rig,lanes,tick=0,aim=0,launched=false,over=0;
-let bad=0,badAt=0,coalAt=0,flat=0,bn=0,td=[0,0],rivalAt=0,foes=0,cheer=0,daze=0,hits=0,heat=0,unitAt=0,banners=[],down=0,quake=0,tier=0,rocks=[],erupt=0,goal=1e8,mugs=0,rush=0,cofAt=0,rebuilds=[],gold=null,fish=[],salAt=0,landed=0,sas=null,sasAt=0,sasGot=0,rage=0,cash=0,shown=0,wr=0,ch=0,best=0,chain=0,boom=0,booms=0,el=0,pump=null,shake=0,slow=1,flash=0,cam={x:1200,y:800,s:1};
+let lastIn=0,cap=1e9,nag=false,theirs=false,bad=0,badAt=0,coalAt=0,flat=0,bn=0,td=[0,0],rivalAt=0,foes=0,cheer=0,daze=0,hits=0,heat=0,unitAt=0,banners=[],down=0,quake=0,tier=0,rocks=[],erupt=0,goal=1e8,mugs=0,rush=0,cofAt=0,rebuilds=[],gold=null,fish=[],salAt=0,landed=0,sas=null,sasAt=0,sasGot=0,rage=0,cash=0,shown=0,wr=0,ch=0,best=0,chain=0,boom=0,booms=0,el=0,pump=null,shake=0,slow=1,flash=0,cam={x:1200,y:800,s:1};
 let keys={},touchy=matchMedia('(pointer:coarse)').matches,ptr={x:0,y:0,down:false},demo=true,paused=false;
 let save={};try{save=JSON.parse(localStorage.getItem('logjam')||'{}')}catch(e){}
 const V=(b,x,y)=>Body.setVelocity(b,{x,y});
@@ -251,7 +251,7 @@ function rebuild(){for(const q of[...rebuilds]){if(el<q.at)continue;const [,x,y,
   rebuilds.splice(rebuilds.indexOf(q),1);for(const b of[...bots])if(!b.ai&&Math.abs(b.position.x-x)<w/2+60&&Math.abs(b.position.y-y)<h/2+50)ashWreck(b);if(bots.some(b=>b.ai&&Math.abs(b.position.x-x)<w/2+70&&Math.abs(b.position.y-y)<h/2+70)){q.at=el+1;rebuilds.push(q);continue}putUp(q.d,true);pf('dust',x,y,8,2,50,40)}}
 function drawLots(){for(const q of rebuilds){const t=q.at-el;if(t>5)continue;const [,x,y,w,h]=q.d,k=1-Math.max(0,t)/5;g.fillStyle='#c9b48a55';g.fillRect(x-w/2,y-h/2,w,h);g.strokeStyle='#f0a92e';g.lineWidth=4;g.setLineDash([12,8]);g.strokeRect(x-w/2,y-h/2,w,h);g.setLineDash([]);g.fillStyle='#b98349';const n=Math.floor(w/22);for(let i=0;i<=n*k;i++)g.fillRect(x-w/2+i*22,y-h/2,5,h);g.fillRect(x-w/2,y-3,w*k,6)}}
 function reset(i,isDemo){for(let k=0;k<6;k++){build(i,isDemo);if(bots.every(b=>b.ai))break}}
-function build(i,isDemo){bad=badAt=coalAt=flat=bn=0;td=[0,0];foes=cheer=0;rivalAt=R(14,20);daze=hits=0;sas=null;sasGot=rage=landed=0;fish=[];mugs=rush=0;cofAt=R(12,19);rebuilds=[];gold=null;rocks=[];erupt=quake=tier=down=heat=0;unitAt=0;banners=[];goal=goalAt(0);salAt=R(5,8);sasAt=R(11,17);lvl=i;demo=isDemo;const L=LV[i];Composite.clear(world,false);Engine.clear(eng);bots=[];props=[];trees=[];parts=[];texts=[];ev=[];tick=0;launched=false;over=0;cash=shown=wr=ch=boom=booms=0;best=1;chain=TUNE.chainStart;el=0;pump=null;shake=flash=0;slow=1;
+function build(i,isDemo){lastIn=0;cap=1e9;nag=theirs=false;bad=badAt=coalAt=flat=bn=0;td=[0,0];foes=cheer=0;rivalAt=R(14,20);daze=hits=0;sas=null;sasGot=rage=landed=0;fish=[];mugs=rush=0;cofAt=R(12,19);rebuilds=[];gold=null;rocks=[];erupt=quake=tier=down=heat=0;unitAt=0;banners=[];goal=goalAt(0);salAt=R(5,8);sasAt=R(11,17);lvl=i;demo=isDemo;const L=LV[i];Composite.clear(world,false);Engine.clear(eng);bots=[];props=[];trees=[];parts=[];texts=[];ev=[];tick=0;launched=false;over=0;cash=shown=wr=ch=boom=booms=0;best=1;chain=TUNE.chainStart;el=0;pump=null;shake=flash=0;slow=1;
  gc=ground(i);gx=gc.getContext('2d');const [px,py]=L.start;aim=Math.atan2(800-py,L.vx[0]-px);
  rig=Bodies.rectangle(px,py,120,54,{density:.0035,frictionAir:.028,restitution:.35,friction:.1});rig.k='rig';rig.z=rig.vz=0;Body.setAngle(rig,aim);Composite.add(world,rig);
  for(const d of PROPS[i])putUp(d);
@@ -280,7 +280,7 @@ function pf(t,x,y,n,sp,sz,life){if(parts.length>420)return;for(let i=0;i<n;i++){
 function bits(x,y,col,n,sp){for(let i=0;i<n&&parts.length<420;i++){const a=R(0,TAU),v=R(.2,1)*sp;parts.push({t:'bit',col,x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,s:R(4,11),r:R(0,6),a:1,d:1/R(30,70)})}}
 function wreck(b,hard){if(!b.ai||!launched)return;if(b.t=='tank'&&hard<50){if(tick<b.safe)return;b.safe=tick+25;bits(b.position.x,b.position.y,'#ffe08a',8,7);snd('crash',8);if(--b.hp>0){say(b.hp+(b.hp>1?' hits to go':' hit to go'),b.position.x,b.position.y-50);return}}if(b.t=='tank'){b.burn=true;const p=b.position;say('Tank destroyed!',p.x,p.y-60,true);ev.push({t:tick+4,f:()=>blast(p.x,p.y,210,13)})}b.ai=b.parked=false;b.frictionAir=LV[lvl].air*R(.8,1.2);b.born=tick;Body.setAngularVelocity(b,b.angularVelocity+R(-.06,.06));b.smoke=R(60,260);const {x,y}=b.position;
  bits(x,y,b.col,7,5);bits(x,y,'#bfe3ee',5,4);snd('crash',hard);
- if(launched&&!over){wr++;ch++;best=Math.max(best,mul());chain=cmax();if(boom<1&&(boom=Math.min(1,boom+TUNE.boomPerWreck/(1+booms*TUNE.boomRamp)))>=1)snd('ready');add(b.val,x,y)}
+ if(launched&&!over){wr++;ch++;best=Math.max(best,mul());if(!theirs)chain=cmax();if(boom<1&&(boom=Math.min(1,boom+TUNE.boomPerWreck/(1+booms*TUNE.boomRamp)))>=1)snd('ready');add(b.val,x,y)}
  if(b.t=='tanker')ev.push({t:tick+38,f:()=>{if(bots.includes(b)){blast(b.position.x,b.position.y,230,14);b.burn=true}}});
  if(b.t=='logs'&&!b.spilt){b.spilt=true;const a=b.angle;ev.push({t:tick+3,f:()=>{for(let i=0;i<5;i++){const o=(i-2)*13,q=Bodies.rectangle(b.position.x-Math.cos(a)*20-Math.sin(a)*o*2.6,b.position.y-Math.sin(a)*20+Math.cos(a)*o*2.6,120,12,{density:.0022,frictionAir:.016,restitution:.4,angle:a});Object.assign(q,{k:'log',L:120,w:12,z:0,vz:3,born:tick});V(q,b.velocity.x*1.1-Math.sin(a)*o*.26,b.velocity.y*1.1+Math.cos(a)*o*.26);bots.push(q);Composite.add(world,q)}}})}
  if(b.t=='bbq'||b.t=='rival'){const V=b.t=='rival';ev.push({t:tick+(V?6:16),f:()=>{if(!bots.includes(b))return;const p=b.position;b.burn=true;blast(p.x,p.y,V?200:150,V?13:10);if(V){bits(p.x,p.y,'#d9ad55',26,11);bits(p.x,p.y,'#8a1c2b',18,9);if(launched&&!over){/* every fifth rival toasted sets off 12th Gull power */const c=2.5e5*mul();cash+=c;foes++;chain=cmax();boom=Math.min(1,boom+.15);snd('ready');if(foes%5==0){banner('12TH GULL POWER!','Boom is full and your rig is twice as fast',1);const q=banners.findIndex(b=>b.s[0]=='1');if(q>0)banners.unshift(...banners.splice(q,1));boom=1;rush=Math.max(rush,480)}else foes%5==1?banner('Rival tailgate toasted!',usd(c)+' bonus'):say('Rival toasted! '+usd(c),p.x,p.y-60,true)}}}})}
@@ -294,7 +294,7 @@ function smash(p,mine){if(p.dead||p.gold&&!mine)return;p.dead=true;const {x,y}=p
  if(p.gold){gold=null;bits(x,y,'#ffd02e',40,10);pf('fire',x,y,6,3,50,30);snd('ready');if(launched&&!over){const c=2e6*mul();cash+=c;chain=cmax();banner('Golden tree!',usd(c)+' bonus')}}
  if(p.k=='tree'){trees.splice(trees.indexOf(p),1);bits(x,y,LV[lvl].tree[1],14,6);gx.fillStyle='#6b4a2e';gx.beginPath();gx.arc(x,y,8,0,TAU);gx.fill();add(1500,x,y);return}
  if(launched&&!over)flat++;props.splice(props.indexOf(p),1);gx.fillStyle='#2b2723a0';gx.fillRect(x-p.w/2,y-p.h/2,p.w,p.h);for(let i=0;i<46;i++){gx.save();gx.translate(x+R(-.6,.6)*p.w,y+R(-.6,.6)*p.h);gx.rotate(R(0,3));gx.fillStyle=pick([p.col,'#6e6257','#cfc7b8']);gx.fillRect(0,0,R(8,34),R(4,11));gx.restore()}
- bits(x,y,p.col,26,9);pf('dust',x,y,16,4,70,70);snd('crash',9);shake=Math.max(shake,12);if(launched&&!over){chain=p.again?Math.min(cmax(),chain+1):cmax();if(!p.again)rebuilds.push({d:p.d,at:el+TUNE.rebuild+R(0,12)});say(p.n+' flattened',x,y-40,true)}add(p.val,x,y);if(p.fuel)ev.push({t:tick+16,f:()=>blast(x,y,p.w>100?330:210,p.w>100?18:12)})}
+ bits(x,y,p.col,26,9);pf('dust',x,y,16,4,70,70);snd('crash',9);shake=Math.max(shake,12);if(launched&&!over){if(!theirs)chain=p.again?Math.min(cmax(),chain+1):cmax();if(!p.again)rebuilds.push({d:p.d,at:el+TUNE.rebuild+R(0,12)});say(p.n+' flattened',x,y-40,true)}add(p.val,x,y);if(p.fuel)ev.push({t:tick+16,f:()=>blast(x,y,p.w>100?330:210,p.w>100?18:12)})}
 function blast(x,y,r,push,own){if(own&&sas&&Math.hypot(sas.position.x-x,sas.position.y-y)<r)anger();snd('boom');rumble(own?1:.5,own?420:200);shake=Math.max(shake,own?24:16);if(own&&!calm){slow=.3;flash=.45}pf('fire',x,y,26,8,90,34);pf('smoke',x,y,16,4,110,95);bits(x,y,'#33302e',16,11);
  const q=gx.createRadialGradient(x,y,8,x,y,r*.5);q.addColorStop(0,'#141210c0');q.addColorStop(1,'#14121000');gx.fillStyle=q;gx.fillRect(x-r,y-r,2*r,2*r);
  for(const b of[...bots,rig]){if(own&&b==rig||b==rig&&down||b.fade)continue;const dx=b.position.x-x,dy=b.position.y-y,d=Math.hypot(dx,dy)||1;if(d>r)continue;if(own&&b!=rig&&!b.ai&&tick-b.born>120&&d<r*.55){add(6000,b.position.x,b.position.y);ashWreck(b);continue}const f=push*(1-d/r*.75)*(b==rig?.5:1)/Math.sqrt(Math.max(1,b.mass/7));if(b.ai)wreck(b,own?99:9);V(b,b.velocity.x*.4+dx/d*f,b.velocity.y*.4+dy/d*f);Body.setAngularVelocity(b,R(-.13,.13));b.vz=f*.55;b!=rig&&add(2500,b.position.x,b.position.y)}
@@ -324,9 +324,12 @@ function volcano(){
   if(quake%30==0){if(props.length)smash(pick(props));for(let i=0;i<3&&trees.length;i++)smash(pick(trees))}}
  if(erupt>0){erupt--;chain=Math.max(chain,Math.min(cmax(),2.5));shake=Math.max(shake,4);if(erupt%150==0)snd('rumble');
   if(erupt%15==0&&erupt>50){const q=Math.random()<.65?pick([...props,...bots].filter(o=>!o.fade&&o.position.x>250&&o.position.x<2150&&o.position.y>200&&o.position.y<1400)):null;rocks.push({x:q?q.position.x+R(-40,40):R(400,2000),y:q?q.position.y+R(-40,40):R(300,1300),t:52,r:R(24,40),a:R(0,6)})}}
- for(let i=rocks.length;i--;){const k=rocks[i];if(--k.t<=0){rocks.splice(i,1);blast(k.x,k.y,k.shell?150:150+k.r*2,k.shell?11:12);if(k.shell)shelled(k);else bits(k.x,k.y,'#ff8a2a',10,9)}}}
+ for(let i=rocks.length;i--;){const k=rocks[i];if(--k.t<=0){rocks.splice(i,1);theirs=!!k.shell;blast(k.x,k.y,k.shell?150:150+k.r*2,k.shell?11:12);theirs=false;if(k.shell)shelled(k);else bits(k.x,k.y,'#ff8a2a',10,9)}}}
 /* gameday lot: drive the rig into either end zone. Each one pays again after 25 seconds. */
 function touchdown(){const f=LV[lvl].field;if(LV[lvl].xmas&&!cheer&&el>.7){cheer=1;banner('HO HO HO!','',2)}if(!f)return;if(!cheer&&el>.7){cheer=1;banner('GO GULLS!','',1)}if(el>rivalAt)for(const l of[...lanes].sort(()=>Math.random()-.5))if(spawn(l,'rival')){rivalAt=el+R(15,22);banner('Rival fans inbound!','Maroon and gold trucks pay a bonus');snd('horn');break}if(down)return;const {x,y}=rig.position;if(Math.abs(y-f[1])>f[3]/2)return;const d=x-f[0],i=d<0?0:1;if(Math.abs(d)>f[2]/2+10||Math.abs(d)<f[2]/2-44||el<td[i])return;td[i]=el+25;const c=5e5*mul();cash+=c;chain=cmax();boom=Math.min(1,boom+.4);banner('Touchdown!',usd(c)+' bonus');banner('GO GULLS!','',1);snd('horn');snd('ready');rumble(1,400);for(const q of['#5fc22e','#2f6fa8','#e6e9ec'])bits(x,y,q,26,11)}
+/* hands off the controls: after TUNE.idle seconds nothing can refill the chain until you steer or boom again */
+function handsOff(){if(demo)return;if(down||pump||steer())lastIn=tick;const t=(tick-lastIn)/60;if(t<TUNE.idle){cap=1e9;if(nag){nag=false;tip('')}return}
+ if(!nag){nag=true;cap=chain;tip('Keep moving! Your chain is running out.');snd('honk')}chain=cap=Math.min(chain,cap-1/60)}
 /* Christmas map: do enough damage and you make the naughty list. Wrecks pay more, and coal starts falling on you. */
 function naughty(){if(!LV[lvl].xmas)return;const n=TUNE.naughty;if(bad<2&&cash>=n[bad]){bad++;badAt=tick;coalAt=el+2.5;banner(bad==1?'YOU MADE THE NAUGHTY LIST!':'TOP OF THE NAUGHTY LIST!',(bad==1?'Damage pays 25% more':'Damage pays 50% more')+', but watch for coal',2);snd('howl')}
  if(bad&&!down&&el>coalAt){coalAt=el+(bad>1?R(1.7,2.6):R(3,4.4));const x=rig.position.x+rig.velocity.x*14+R(-70,70),y=rig.position.y+rig.velocity.y*14+R(-70,70);rocks.push({shell:1,coal:1,fx:x+R(-260,260),fy:y-760,x,y,t:52,r:26,a:0})}}
@@ -392,9 +395,9 @@ function steer(){let x=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0
  else if(!x&&!y&&ptr.down&&ptr.touch){x=ptr.x-ptr.ox;y=ptr.y-ptr.oy;if(Math.hypot(x,y)<12)return null}
  else if(!x&&!y&&ptr.down){const p=toW(ptr);x=p.x-rig.position.x;y=p.y-rig.position.y;if(Math.hypot(x,y)<30)return null}
  const d=Math.hypot(x,y);return d?{x:x/d,y:y/d}:null}
-function launch(){if(launched)return;launched=true;V(rig,Math.cos(aim)*TUNE.launch,Math.sin(aim)*TUNE.launch);snd('horn');tip(padUsed?'Stick drags the rig. Press A to boom when the ring is full.':touchy?'Drag a thumb anywhere to steer. Tap Boom when the ring is full.':'Hold where you want to drag the rig. Wreck cars to charge the boom.');setTimeout(()=>tip(''),6500)}
+function launch(){if(launched)return;launched=true;lastIn=tick;V(rig,Math.cos(aim)*TUNE.launch,Math.sin(aim)*TUNE.launch);snd('horn');tip(padUsed?'Stick drags the rig. Press A to boom when the ring is full.':touchy?'Drag a thumb anywhere to steer. Tap Boom when the ring is full.':'Hold where you want to drag the rig. Wreck cars to charge the boom.');setTimeout(()=>tip(''),6500)}
 /* full charge: first press starts the pump, every fast tap after it makes the blast bigger */
-function fire(){if(!launched||over||paused||down)return;if(pump){pump.n++;snd('pump',pump.n);rumble(.3,60);if(pump.n>=TUNE.pumpTaps)detonate();return}
+function fire(){if(!launched||over||paused||down)return;lastIn=tick;if(pump){pump.n++;snd('pump',pump.n);rumble(.3,60);if(pump.n>=TUNE.pumpTaps)detonate();return}
  if(boom<1)return;pump={n:demo?8:0,ms:TUNE.pumpMs};if(demo)detonate();else{snd('pump',0);tip(touchy?'Tap anywhere, fast! Keep a thumb down to aim the blast.':'Tap, tap, tap! Faster taps make a bigger boom.')}}
 function detonate(){const p=Math.min(1,pump.n/TUNE.pumpTaps),max=p>=1;pump=null;tip('');boom=max?.3:0;booms++;const s=steer(),{x,y}=rig.position;blast(x,y,TUNE.boomR+(TUNE.boomRMax-TUNE.boomR)*p,TUNE.boomPush+(TUNE.boomPushMax-TUNE.boomPush)*p,true);if(max)say('Maximum pressure!',x,y-70,true);chain=cmax();const a=s?Math.atan2(s.y,s.x):rig.angle,v=11+9*p;V(rig,Math.cos(a)*v,Math.sin(a)*v);rig.vz=6+6*p}
 
@@ -441,7 +444,7 @@ function step(warm){tick++;const L=LV[lvl];
  for(let i=parts.length;i--;){const p=parts[i];p.x+=p.vx;p.y+=p.vy;p.vx*=.94;p.vy*=.94;if((p.a-=p.d)<=0)parts.splice(i,1)}
  for(let i=texts.length;i--;){const t=texts[i];t.y-=1.1;if((t.a-=.014)<=0)texts.splice(i,1)}
  shake*=.9;flash*=.88;slow+=(1-slow)*.035;
- if(launched&&!over){el+=1/60;chain-=1/(down?180:60);sasquatch();volcano();touchdown();naughty();if(chal&&!chal.won&&!demo&&lvl==chal.m&&cash>chal.v){chal.won=true;banner('Challenge beaten!',usd(chal.v)+' to beat');snd('ready');snd('horn')}respond();rebuild();if(chain<=0&&boom>=1&&!demo&&!down){fire();chain=.6;say('Last chance!',rig.position.x,rig.position.y-110,true)}
+ if(launched&&!over){el+=1/60;chain-=1/(down?180:60);sasquatch();volcano();touchdown();naughty();if(chal&&!chal.won&&!demo&&lvl==chal.m&&cash>chal.v){chal.won=true;banner('Challenge beaten!',usd(chal.v)+' to beat');snd('ready');snd('horn')}respond();rebuild();handsOff();if(chain<=0&&boom>=1&&!demo&&!down&&!nag){fire();chain=.6;say('Last chance!',rig.position.x,rig.position.y-110,true)}
   if(chain<=0){over=1;slow=calm?1:.35;ev.push({t:tick+75,f:finish})}
   if(demo&&boom>=1&&tick%90==0)fire()}
  if(demo&&!launched&&!warm&&tick>400)launch()}
@@ -541,7 +544,9 @@ let chal=null;try{const q=new URLSearchParams(location.search),m=+q.get('map'),v
 let sel=chal?chal.m:0;function menu(){$('ch').hidden=!chal;if(chal)$('ch').innerHTML=chal.won?`You beat the challenge!<br><b>${LV[chal.m].n}</b>`:`A friend dares you to beat<br><b>${usd(chal.v)} on ${LV[chal.m].n}</b>`;st='menu';paused=false;$('menu').hidden=false;$('hud').hidden=$('end').hidden=$('sh').hidden=$('pz').hidden=true;list();reset(sel,true)}
 let rsT;const rsOff=()=>{clearTimeout(rsT);$('rs').dataset.on='';put($('rs'),'Reset scores')};
 $('rs').onclick=()=>{if(!$('rs').dataset.on){$('rs').dataset.on='1';put($('rs'),'Erase all? Tap again');rsT=setTimeout(rsOff,4000);return}for(const k in save)if(/^[bt]\d$/.test(k))delete save[k];delete save.gold;delete save.plat;store();rsOff();list();$('go').focus()};
-function list(){$('rs').hidden=!save.gold&&!save.plat&&!LV.some((l,i)=>save['b'+i]);$('lv').innerHTML=LV.map((l,i)=>`<button id="lv${i}" aria-pressed="${i==sel}"><span>${l.n}</span><small>${save['b'+i]?'Best '+usd(+save['b'+i]||0):l.d}</small></button>`).join('');LV.forEach((l,i)=>$('lv'+i).onclick=()=>{sel=i;list();reset(i,true);$('lv'+i).focus()})}
+// seasonal maps only show in their months (by the player's own date), unless a friend's challenge link points to one
+const inSeason=i=>!LV[i].months||LV[i].months.includes(new Date().getMonth()+1)||!!chal&&chal.m==i;
+function list(){$('rs').hidden=!save.gold&&!save.plat&&!LV.some((l,i)=>save['b'+i]);$('lv').innerHTML=LV.map((l,i)=>!inSeason(i)?'':`<button id="lv${i}" aria-pressed="${i==sel}"><span>${l.n}</span><small>${save['b'+i]?'Best '+usd(+save['b'+i]||0):l.d}</small></button>`).join('');LV.forEach((l,i)=>{if(inSeason(i))$('lv'+i).onclick=()=>{sel=i;list();reset(i,true);$('lv'+i).focus()}})}
 // tips open from the menu, and once by themselves before a player's first round
 function tips(then){$('menu').hidden=true;$('tips').hidden=false;$('tg').onclick=()=>{$('tips').hidden=true;save.tips=1;store();then()};$('tg').focus()}
 function start(){save.tips?play():tips(()=>play())}
@@ -568,7 +573,7 @@ function finish(){if(demo){reset(sel,true);return}try{postcard()}catch(e){shot=n
 function pause(v){if(st!='play')return;paused=v;$('pz').hidden=!v;if(v){keys={};ptr.down=false;$('res').focus()}}
 const ml=()=>put($('mute'),mute?'Sound off':'Sound on');ml();
 $('mute').onclick=()=>{mute=!mute;save.mute=mute;store();ml();wake()};
-$('go').onclick=start;$('tb').onclick=()=>tips(()=>{$('menu').hidden=false;$('tb').focus()});$('again').onclick=()=>play();$('re').onclick=()=>play();$('next').onclick=()=>play((lvl+1)%LV.length);$('home').onclick=$('qt').onclick=menu;$('res').onclick=()=>pause(false);$('pause').onclick=()=>pause(true);
+$('go').onclick=start;$('tb').onclick=()=>tips(()=>{$('menu').hidden=false;$('tb').focus()});$('again').onclick=()=>play();$('re').onclick=()=>play();$('next').onclick=()=>{let n=lvl;do n=(n+1)%LV.length;while(!inSeason(n));play(n)};$('home').onclick=$('qt').onclick=menu;$('res').onclick=()=>pause(false);$('pause').onclick=()=>pause(true);
 $('boom').onpointerdown=e=>{e.preventDefault();wake();launched?fire():launch()};
 const aimAt=()=>{if(launched||st!='play')return;if(ptr.touch){const x=ptr.x-ptr.ox,y=ptr.y-ptr.oy;if(Math.hypot(x,y)>18){aim=Math.atan2(y,x);ptr.moved=true}return}const p=toW(ptr);aim=Math.atan2(p.y-rig.position.y,p.x-rig.position.x)};
 // touch: the first finger is a thumbstick that appears wherever it lands; any other finger taps for the boom
