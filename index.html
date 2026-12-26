@@ -48,6 +48,8 @@ dl{display:grid;grid-template-columns:1fr auto;gap:4px 16px;margin:12px 0 18px}d
 @media(max-height:500px){.card{padding:16px 22px}#menu .card,.card{width:min(100%,620px)}h1{font-size:32px;margin-bottom:6px}h1 br{display:none}h2{font-size:24px;margin-bottom:4px}p{font-size:14px;margin-bottom:10px;line-height:1.3}.lv{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:10px}.lv button{display:block;font-size:15px;padding:8px 12px}.lv small{display:block;text-align:left;font-size:13px;margin-top:4px}.go{min-height:46px}#padmsg{display:none}
 #end dl{grid-template-columns:1fr auto 1fr auto;gap:2px 14px;font-size:14px;margin:6px 0 10px}.big{font-size:30px}#stars svg{width:28px;height:28px}#tip{bottom:14px;font-size:14px;padding:7px 14px}.score{padding:11px 16px 8px}.score b{font-size:24px}#boom{width:104px;height:104px}#boom span{width:82px;height:82px}}
 .score span,.tools button{white-space:nowrap}
+#tl{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:9px;font-size:15px;line-height:1.35}#tl b{display:block;font-weight:900;font-size:17px;color:var(--hot)}
+@media(max-height:500px){#tl{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 18px;font-size:13px;margin-bottom:9px;line-height:1.25}#tl b{font-size:14px}}
 </style>
 <canvas id="c" aria-label="Game view"></canvas>
 <div class="hud" id="hud" hidden>
@@ -59,11 +61,19 @@ dl{display:grid;grid-template-columns:1fr auto;gap:4px 16px;margin:12px 0 18px}d
 </div>
 <div class="over" id="menu"><div class="card sign">
  <h1>Logjam Junction</h1>
- <p>Launch the rig, block the road, and let traffic do the rest. Every wreck keeps the chain alive. Fill the boom, then tap fast for a bigger blast. Reach $100 million and the mountain wakes up.</p>
- <div class="lv" id="lv"></div><button class="go" id="go">Start wrecking</button><p id="padmsg">Playing with a controller? Pair it, then press any button.</p></div></div>
+ <p>Launch the rig, block the road, and let traffic do the rest. Every wreck keeps the chain alive. Fill the boom, then tap fast for a bigger blast.</p>
+ <div class="lv" id="lv"></div><button class="go" id="go">Start wrecking</button><button class="alt" id="tb" style="width:100%;margin-top:8px">Tips</button><p id="padmsg">Playing with a controller? Pair it, then press any button.</p></div></div>
 <div class="over" id="end" hidden><div class="card sign">
  <h2 id="et">Road closed</h2><div id="stars"></div><div class="big" id="ec"></div><dl id="ed"></dl>
  <button class="go" id="again">Go again</button><div class="row"><button class="alt" id="next">Next junction</button><button class="alt" id="home">All junctions</button></div></div></div>
+<div class="over" id="tips" hidden><div class="card sign"><h2>Tips</h2><ul id="tl">
+<li><b>Win the gold rig.</b> Reach $100 million in one round. The mountain erupts, too.</li>
+<li><b>Tap fast on the boom.</b> 12 taps gives you the biggest blast. Hold a direction to pick where you fly.</li>
+<li><b>Ram the Sasquatch.</b> He fills your boom and goes berserk. Hit him again at full speed to make him madder.</li>
+<li><b>Wreck the salmon truck.</b> Scoop up the fish before the gulls get them.</li>
+<li><b>Go for the fuel.</b> Gas stations and tankers take out everything around them.</li>
+<li><b>Keep the chain alive.</b> Every new wreck refills the yellow bar. When it runs out, you're done.</li></ul>
+<button class="go" id="tg">Got it</button></div></div>
 <div class="over" id="pz" hidden><div class="card sign"><h2>Paused</h2><button class="go" id="res">Keep wrecking</button><div class="row"><button class="alt" id="re">Restart</button><button class="alt" id="qt">Quit</button></div></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
 <script>
@@ -352,13 +362,16 @@ function pads(){let ps;try{ps=[...navigator.getGamepads()].filter(p=>p&&p.connec
  pad={i:p.index,x,y};if(live)padUsed=true;
  const now={a:b(0)||b(2)||std&&(b(5)||b(7)),b:b(1),s:b(9),u:y<-.6,d:y>.6,l:x<-.6,r:x>.6},hit=k=>now[k]&&!padWas[k];
  if(st=='play'&&!paused){if(!launched&&(x||y))aim=Math.atan2(y,x);if(hit('a')){wake();launched?fire():launch()}if(hit('s'))pause(true)}
- else{const box=['menu','end','pz'].map($).find(e=>!e.hidden),q=box?[...box.querySelectorAll('button')]:[],i=q.indexOf(document.activeElement),mv=hit('d')||hit('r')?1:hit('u')||hit('l')?-1:0;
-  if(mv)q[i<0?0:(i+mv+q.length)%q.length]?.focus();else if(hit('a')&&q.length){wake();(q[i]||box.querySelector('.go')).click()}else if(paused&&(hit('s')||hit('b')))pause(false);else if(st=='menu'&&hit('s'))play();else if(st=='end'&&hit('b'))menu()}
+ else{const box=['tips','menu','end','pz'].map($).find(e=>!e.hidden),q=box?[...box.querySelectorAll('button')]:[],i=q.indexOf(document.activeElement),mv=hit('d')||hit('r')?1:hit('u')||hit('l')?-1:0;
+  if(mv)q[i<0?0:(i+mv+q.length)%q.length]?.focus();else if(hit('a')&&q.length){wake();(q[i]||box.querySelector('.go')).click()}else if(paused&&(hit('s')||hit('b')))pause(false);else if(st=='menu'&&hit('s'))$('tips').hidden?start():$('tg').click();else if(st=='end'&&hit('b'))menu()}
  padWas=now}
 /* ---- flow ---- */
 const store=()=>{try{localStorage.setItem('logjam',JSON.stringify(save))}catch(e){}};
 let sel=0;function menu(){st='menu';paused=false;$('menu').hidden=false;$('hud').hidden=$('end').hidden=$('pz').hidden=true;list();reset(sel,true)}
 function list(){$('lv').innerHTML=LV.map((l,i)=>`<button id="lv${i}" aria-pressed="${i==sel}"><span>${l.n}</span><small>${save['b'+i]?'Best '+usd(+save['b'+i]||0):l.d}</small></button>`).join('');LV.forEach((l,i)=>$('lv'+i).onclick=()=>{sel=i;list();reset(i,true);$('lv'+i).focus()})}
+// tips open from the menu, and once by themselves before a player's first round
+function tips(then){$('menu').hidden=true;$('tips').hidden=false;$('tg').onclick=()=>{$('tips').hidden=true;save.tips=1;store();then()};$('tg').focus()}
+function start(){save.tips?play():tips(()=>play())}
 function play(i=sel){wake();sel=i;paused=false;st='play';for(const e of['menu','end','pz'])$(e).hidden=true;$('hud').hidden=false;keys={};ptr.down=false;reset(i,false);cam.x=LV[i].start[0]+200;tip(pad?'Aim with the left stick, then press A to launch.':touchy?'Swipe toward the traffic and let go to launch.':'Point to aim, then click or let go to launch. Arrow keys and Space work too.');document.activeElement?.blur()}
 function finish(){if(demo){reset(sel,true);return}st='end';const k='b'+lvl,o=+save[k]||0,rec=cash>o,L=LV[lvl];if(rec){save[k]=Math.round(cash);store()}$('hud').hidden=true;
  const ot=+save['t'+lvl]||0;if(el>ot){save['t'+lvl]=Math.floor(el);store()}put($('et'),rec&&o?'New record':'Chain broken');$('stars').innerHTML=L.stars.map(s=>`<svg viewBox="0 0 24 24" class="${cash>=s?'y':''}"><path d="M12 1l3.2 7.2 7.8.8-5.9 5.2 1.7 7.7L12 17.9 5.2 21.9l1.7-7.7L1 9l7.8-.8z"/></svg>`).join('');
@@ -366,7 +379,7 @@ function finish(){if(demo){reset(sel,true);return}st='end';const k='b'+lvl,o=+sa
 function pause(v){if(st!='play')return;paused=v;$('pz').hidden=!v;if(v){keys={};ptr.down=false;$('res').focus()}}
 const ml=()=>put($('mute'),mute?'Sound off':'Sound on');ml();
 $('mute').onclick=()=>{mute=!mute;save.mute=mute;store();ml();wake()};
-$('go').onclick=()=>play();$('again').onclick=()=>play();$('re').onclick=()=>play();$('next').onclick=()=>play((lvl+1)%3);$('home').onclick=$('qt').onclick=menu;$('res').onclick=()=>pause(false);$('pause').onclick=()=>pause(true);
+$('go').onclick=start;$('tb').onclick=()=>tips(()=>{$('menu').hidden=false;$('tb').focus()});$('again').onclick=()=>play();$('re').onclick=()=>play();$('next').onclick=()=>play((lvl+1)%3);$('home').onclick=$('qt').onclick=menu;$('res').onclick=()=>pause(false);$('pause').onclick=()=>pause(true);
 $('boom').onpointerdown=e=>{e.preventDefault();wake();launched?fire():launch()};
 const aimAt=()=>{if(launched||st!='play')return;if(ptr.touch){const x=ptr.x-ptr.ox,y=ptr.y-ptr.oy;if(Math.hypot(x,y)>18){aim=Math.atan2(y,x);ptr.moved=true}return}const p=toW(ptr);aim=Math.atan2(p.y-rig.position.y,p.x-rig.position.x)};
 // touch: the first finger is a thumbstick that appears wherever it lands; any other finger taps for the boom
