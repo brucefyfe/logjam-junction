@@ -172,7 +172,7 @@ const puff=(a,b)=>{const c=mk(64,64),x=c.getContext('2d'),q=x.createRadialGradie
 const PF={fire:puff('#fff6c8ff','#ff9a2ee0'),smoke:puff('#4a4a4cb0','#3a3a3d80'),dust:puff('#e9ddc6b0','#d9ccb270'),snow:puff('#ffffffd0','#eaf4ff90'),wet:puff('#f4fdffe0','#9fd3e890')};
 
 /* ---- ground ---- */
-// the stadium lot: asphalt, painted stalls, and a field for the Herons (a made-up team)
+// the stadium lot: asphalt, painted stalls, and a field for the Seagulls (a made-up team)
 function lot(x,L){x.fillStyle='#8f9aa5';rr(x,338,218,1724,1194,34);x.fill();x.fillStyle='#454e59';rr(x,346,226,1708,1178,28);x.fill();
  for(let k=0;k<240;k++){x.fillStyle=k%3?'#0000000e':'#ffffff0c';x.beginPath();x.ellipse(380+sr()*1640,260+sr()*1110,14+sr()*60,8+sr()*22,sr()*3,0,TAU);x.fill()}
  x.fillStyle='#e6ecf0c8';for(const[a,b,y]of L.rows){for(let u=a-35;u<=b+36;u+=70)x.fillRect(u-1.5,y-58,3,116)}
@@ -180,8 +180,11 @@ function lot(x,L){x.fillStyle='#8f9aa5';rr(x,338,218,1724,1194,34);x.fill();x.fi
  const[fx,fy,fw,fh]=L.field,l=fx-fw/2,t=fy-fh/2;x.fillStyle='#8b98a5';rr(x,l-108,t-90,fw+216,fh+180,46);x.fill();x.fillStyle='#5a6672';rr(x,l-100,t-82,fw+200,fh+164,40);x.fill();
  for(let k=0;k<10;k++){x.fillStyle=k%2?'#3c9440':'#46a349';x.fillRect(l+30+k*24,t,24,fh)}x.fillStyle='#14305c';x.fillRect(l,t,30,fh);x.fillStyle='#5fc22e';x.fillRect(l+fw-30,t,30,fh);
  x.fillStyle='#ffffffc0';for(let k=0;k<=10;k++)x.fillRect(l+29+k*24,t,k%5?1.5:3,fh);x.strokeStyle='#fff';x.lineWidth=3;x.strokeRect(l,t,fw,fh);
- x.font='900 21px Overpass,Arial';x.textAlign='center';for(const[a,q,c]of[[l+15,-1,'#7ddb45'],[l+fw-15,1,'#14305c']]){x.save();x.translate(a,fy);x.rotate(q*Math.PI/2);x.fillStyle=c;x.fillText('HERONS',0,7);x.restore()}
- x.fillStyle='#14305c';x.beginPath();x.arc(fx,fy,25,0,TAU);x.fill();x.strokeStyle='#7ddb45';x.lineWidth=4;x.stroke();x.fillStyle='#fff';x.font='900 30px Overpass,Arial';x.fillText('H',fx,fy+11)}
+ x.font='900 21px Overpass,Arial';x.textAlign='center';for(const[a,q,c]of[[l+15,-1,'#7ddb45'],[l+fw-15,1,'#14305c']]){x.save();x.translate(a,fy);x.rotate(q*Math.PI/2);x.fillStyle=c;x.fillText('SEAGULLS',0,7);x.restore()}
+ x.fillStyle='#14305c';x.beginPath();x.arc(fx,fy,34,0,TAU);x.fill();x.strokeStyle='#7ddb45';x.lineWidth=4;x.stroke();
+ // midfield: a gull from above, wings out, making off with a french fry
+ x.save();x.translate(fx,fy+3);const wing=(q,f,k)=>{x.fillStyle=f;x.beginPath();x.moveTo(0,-5);x.quadraticCurveTo(q*13,-17*k,q*29,-3);x.quadraticCurveTo(q*15,-3,q*3,8);x.fill()};for(const q of[-1,1]){wing(q,'#cfd8df',1);x.fillStyle='#1b2430';x.beginPath();x.moveTo(q*22,-8);x.lineTo(q*29,-3);x.lineTo(q*20,-3);x.fill()}
+ x.fillStyle='#fff';x.beginPath();x.moveTo(-5,10);x.lineTo(-7,19);x.lineTo(7,19);x.lineTo(5,10);x.fill();x.beginPath();x.ellipse(0,2,6.5,13,0,0,TAU);x.fill();x.beginPath();x.arc(0,-13,6,0,TAU);x.fill();x.fillStyle='#1b2430';for(const q of[-1,1]){x.beginPath();x.arc(q*3,-14,1.3,0,TAU);x.fill()}x.fillStyle='#f59a23';x.beginPath();x.moveTo(-2.6,-17);x.lineTo(0,-24);x.lineTo(2.6,-17);x.fill();x.fillStyle='#ffd75e';x.fillRect(-9,-24.5,18,3.6);x.restore()}
 // seating, seen from above: rows of fans stepping down toward the field
 function stand(p){const k='st'+p.side+p.w;if(SP[k])return SP[k];const S=2,c=mk(p.w*S,p.h*S),x=c.getContext('2d'),flat=p.side=='n'||p.side=='s',D=flat?p.h:p.w,E=flat?p.w:p.h;x.scale(S,S);if(!flat){x.translate(0,p.h);x.rotate(-Math.PI/2)}if(p.side=='s'||p.side=='e'){x.translate(0,D);x.scale(1,-1)}
  x.fillStyle='#14264a';x.fillRect(0,0,E,D);x.fillStyle='#e6ecf0';x.fillRect(0,0,E,15);x.fillStyle='#5fc22e';x.fillRect(0,15,E,4);x.strokeStyle='#9aa8b5';x.lineWidth=2;for(let a=0;a<E;a+=24){x.beginPath();x.moveTo(a,1);x.lineTo(a+12,14);x.lineTo(a+24,1);x.stroke()}
