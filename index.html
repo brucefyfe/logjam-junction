@@ -90,7 +90,7 @@ let sd=1;const sr=()=>(sd=(sd*16807)%2147483647)/2147483647;
 /* ---- tuning: change these to change the feel ---- */
 const PHONE=()=>Math.min(innerWidth,innerHeight)<520;
 const VIEW=[1300,980]; // how much of the map shows: bigger = zoomed out
-const TUNE={launch:19,crawl:.2,crawlMax:3.4,boomR:230,boomRMax:420,boomPush:13,boomPushMax:23,boomPerWreck:.11,boomRamp:.07,pumpTaps:12,pumpMs:1700,chainStart:7,chainEnd:.3,squeeze:38,clearRoad:7,clearOff:11,rebuild:40,police:1.5e7,army:6e7,respawn:3};
+const TUNE={launch:19,crawl:.2,crawlMax:3.4,boomR:230,boomRMax:420,boomPush:13,boomPushMax:23,boomPerWreck:.11,boomRamp:.07,pumpTaps:12,pumpMs:1700,chainStart:7,chainEnd:.3,squeeze:38,clearRoad:7,clearOff:11,rebuild:40,police:1.5e7,army:6e7,shell:21,respawn:3};
 const T={ // length, width, dollar value, density, spawn weight
  hatch:[74,38,9000,1,5],wagon:[88,40,14000,1.1,5],pickup:[94,42,22000,1.3,5],van:[98,44,18000,1.3,3],camper:[126,50,48000,1.4,1.6],
  bus:[170,50,95000,1.7,1],logs:[190,50,80000,1.8,1.5],tanker:[180,50,120000,1.6,1.3],fish:[126,48,36000,1.4,1.3],plow:[120,50,70000,2.4,0],catch:[200,50,150000,1.9,0],coffee:[150,50,110000,1.6,0],
@@ -176,7 +176,7 @@ function ground(i){const L=LV[i],c=mk(W,H),x=c.getContext('2d');sd=77+i*31;x.fil
 /* ---- state ---- */
 const eng=Engine.create({gravity:{x:0,y:0}}),world=eng.world;
 let lvl=0,st='menu',gc,gx,bots=[],props=[],trees=[],parts=[],texts=[],ev=[],rig,lanes,tick=0,aim=0,launched=false,over=0;
-let heat=0,unitAt=0,banners=[],down=0,quake=0,tier=0,rocks=[],erupt=0,goal=1e8,mugs=0,rush=0,cofAt=0,rebuilds=[],gold=null,fish=[],salAt=0,landed=0,sas=null,sasAt=0,sasGot=0,rage=0,cash=0,shown=0,wr=0,ch=0,best=0,chain=0,boom=0,booms=0,el=0,pump=null,shake=0,slow=1,flash=0,cam={x:1200,y:800,s:1};
+let daze=0,hits=0,heat=0,unitAt=0,banners=[],down=0,quake=0,tier=0,rocks=[],erupt=0,goal=1e8,mugs=0,rush=0,cofAt=0,rebuilds=[],gold=null,fish=[],salAt=0,landed=0,sas=null,sasAt=0,sasGot=0,rage=0,cash=0,shown=0,wr=0,ch=0,best=0,chain=0,boom=0,booms=0,el=0,pump=null,shake=0,slow=1,flash=0,cam={x:1200,y:800,s:1};
 let keys={},touchy=matchMedia('(pointer:coarse)').matches,ptr={x:0,y:0,down:false},demo=true,paused=false;
 let save={};try{save=JSON.parse(localStorage.getItem('logjam')||'{}')}catch(e){}
 const V=(b,x,y)=>Body.setVelocity(b,{x,y});
@@ -186,7 +186,7 @@ function rebuild(){for(const q of[...rebuilds]){if(el<q.at)continue;const [,x,y,
   rebuilds.splice(rebuilds.indexOf(q),1);for(const b of[...bots])if(!b.ai&&Math.abs(b.position.x-x)<w/2+60&&Math.abs(b.position.y-y)<h/2+50)ashWreck(b);if(bots.some(b=>b.ai&&Math.abs(b.position.x-x)<w/2+70&&Math.abs(b.position.y-y)<h/2+70)){q.at=el+1;rebuilds.push(q);continue}putUp(q.d,true);pf('dust',x,y,8,2,50,40)}}
 function drawLots(){for(const q of rebuilds){const t=q.at-el;if(t>5)continue;const [,x,y,w,h]=q.d,k=1-Math.max(0,t)/5;g.fillStyle='#c9b48a55';g.fillRect(x-w/2,y-h/2,w,h);g.strokeStyle='#f0a92e';g.lineWidth=4;g.setLineDash([12,8]);g.strokeRect(x-w/2,y-h/2,w,h);g.setLineDash([]);g.fillStyle='#b98349';const n=Math.floor(w/22);for(let i=0;i<=n*k;i++)g.fillRect(x-w/2+i*22,y-h/2,5,h);g.fillRect(x-w/2,y-3,w*k,6)}}
 function reset(i,isDemo){for(let k=0;k<6;k++){build(i,isDemo);if(bots.every(b=>b.ai))break}}
-function build(i,isDemo){sas=null;sasGot=rage=landed=0;fish=[];mugs=rush=0;cofAt=R(12,19);rebuilds=[];gold=null;rocks=[];erupt=quake=tier=down=heat=0;unitAt=0;banners=[];goal=goalAt(0);salAt=R(5,8);sasAt=R(11,17);lvl=i;demo=isDemo;const L=LV[i];Composite.clear(world,false);Engine.clear(eng);bots=[];props=[];trees=[];parts=[];texts=[];ev=[];tick=0;launched=false;over=0;cash=shown=wr=ch=boom=booms=0;best=1;chain=TUNE.chainStart;el=0;pump=null;shake=flash=0;slow=1;
+function build(i,isDemo){daze=hits=0;sas=null;sasGot=rage=landed=0;fish=[];mugs=rush=0;cofAt=R(12,19);rebuilds=[];gold=null;rocks=[];erupt=quake=tier=down=heat=0;unitAt=0;banners=[];goal=goalAt(0);salAt=R(5,8);sasAt=R(11,17);lvl=i;demo=isDemo;const L=LV[i];Composite.clear(world,false);Engine.clear(eng);bots=[];props=[];trees=[];parts=[];texts=[];ev=[];tick=0;launched=false;over=0;cash=shown=wr=ch=boom=booms=0;best=1;chain=TUNE.chainStart;el=0;pump=null;shake=flash=0;slow=1;
  gc=ground(i);gx=gc.getContext('2d');const [px,py]=L.start;aim=Math.atan2(800-py,L.vx[0]-px);
  rig=Bodies.rectangle(px,py,120,54,{density:.0035,frictionAir:.028,restitution:.35,friction:.1});rig.k='rig';rig.z=rig.vz=0;Body.setAngle(rig,aim);Composite.add(world,rig);
  for(const d of PROPS[i])putUp(d);
@@ -252,7 +252,9 @@ function volcano(){
   if(quake%30==0){if(props.length)smash(pick(props));for(let i=0;i<3&&trees.length;i++)smash(pick(trees))}}
  if(erupt>0){erupt--;chain=Math.max(chain,Math.min(cmax(),2.5));shake=Math.max(shake,4);if(erupt%150==0)snd('rumble');
   if(erupt%15==0&&erupt>50){const q=Math.random()<.65?pick([...props,...bots].filter(o=>!o.fade&&o.position.x>250&&o.position.x<2150&&o.position.y>200&&o.position.y<1400)):null;rocks.push({x:q?q.position.x+R(-40,40):R(400,2000),y:q?q.position.y+R(-40,40):R(300,1300),t:52,r:R(24,40),a:R(0,6)})}}
- for(let i=rocks.length;i--;){const k=rocks[i];if(--k.t<=0){rocks.splice(i,1);blast(k.x,k.y,k.shell?150:150+k.r*2,k.shell?11:12);if(!k.shell)bits(k.x,k.y,'#ff8a2a',10,9)}}}
+ for(let i=rocks.length;i--;){const k=rocks[i];if(--k.t<=0){rocks.splice(i,1);blast(k.x,k.y,k.shell?150:150+k.r*2,k.shell?11:12);if(k.shell)shelled(k);else bits(k.x,k.y,'#ff8a2a',10,9)}}}
+/* a tank shell that lands close throws the rig, spins it and leaves it dazed for a moment */
+function shelled(k){if(down||over||!launched)return;const p=rig.position,d=Math.hypot(p.x-k.x,p.y-k.y);if(d>165)return;const u=1-d/165*.4,a=(d<12?R(0,TAU):Math.atan2(p.y-k.y,p.x-k.x))+R(-.5,.5),v=TUNE.shell*u;V(rig,Math.cos(a)*v,Math.sin(a)*v);Body.setAngularVelocity(rig,pick([-1,1])*R(.16,.26));rig.vz=8*u;daze=tick+40;hits++;shake=Math.max(shake,22);snd('crash',9);rumble(1,500);pf('dust',p.x,p.y,12,4,60,50);say(pick(['Direct hit!','Shelled!','Tank got you!']),p.x,p.y-60,true)}
 function drawRocks(){for(const k of rocks){if(k.shell){const u=1-k.t/52,x=k.fx+(k.x-k.fx)*u,y=k.fy+(k.y-k.fy)*u-Math.sin(u*Math.PI)*90;g.strokeStyle='#e8432e';g.lineWidth=5;g.beginPath();g.arc(k.x,k.y,34+(1-u)*50,0,TAU);g.moveTo(k.x-22,k.y);g.lineTo(k.x+22,k.y);g.moveTo(k.x,k.y-22);g.lineTo(k.x,k.y+22);g.stroke();g.fillStyle='#1b1a10';g.beginPath();g.arc(x,y,10,0,TAU);g.fill();g.fillStyle='#ffb52e';g.beginPath();g.arc(x-2,y-2,4,0,TAU);g.fill();continue}
  const u=k.t/52,x=k.x+u*420,y=k.y-u*900,q=k.r;g.fillStyle='#0a141c66';g.beginPath();g.ellipse(k.x,k.y,q*(1.5-u),q*(1.1-u*.7),0,0,TAU);g.fill();g.strokeStyle='#ffd02e';g.lineWidth=4;g.beginPath();g.arc(k.x,k.y,q+u*70,0,TAU);g.stroke();
   for(let i=5;i;i--){const z=q*(2.6-i*.3);g.globalAlpha=.85-i*.13;g.drawImage(PF.fire,x+i*13-z/2,y-i*28-z/2,z,z)}g.globalAlpha=1;g.save();g.translate(x,y);g.rotate(k.a+k.t*.12);g.fillStyle='#3a2a26';g.beginPath();for(let i=0;i<9;i++){const a=i/9*TAU,z=q*(i%2?.82:1);g.lineTo(Math.cos(a)*z,Math.sin(a)*z)}g.fill();g.strokeStyle='#ff8a2a';g.lineWidth=4;g.beginPath();g.moveTo(-q*.6,-q*.2);g.lineTo(0,q*.1);g.lineTo(q*.3,-q*.5);g.moveTo(0,q*.1);g.lineTo(q*.2,q*.6);g.stroke();g.restore()}}
@@ -337,7 +339,7 @@ function step(warm){tick++;const L=LV[lvl];
   if(b.t=='fire'&&b.foam<9&&launched&&p.x>250&&p.x<2150){let n=null,m=250;for(const o of bots)if(!o.ai&&!o.fade&&!o.z&&tick-o.born>90){const d=Math.hypot(o.position.x-p.x,o.position.y-p.y);if(d<m){m=d;n=o}}if(n){tg=0;b.wait=0;if(tick%40==0){b.foam++;pf('wet',n.position.x,n.position.y,8,2,60,50);ashWreck(n)}}}
   b.v+=(tg-b.v)*(tg<b.v?.13:.05);if(b.v<.4&&launched&&!warm){b.wait++;if(b.wait==50&&!warm)snd('honk')}
   if(!launched){Body.setPosition(b,dx?{x:p.x,y:b.l.y}:{x:b.l.x,y:p.y});Body.setAngle(b,Math.atan2(dy,dx))}V(b,dx*b.v,dy*b.v);Body.setAngularVelocity(b,0)}
- if(launched&&!over){const s=down?null:steer(),v=rig.velocity;if(s&&v.x*s.x+v.y*s.y<TUNE.crawlMax*(rush?2:1)){const c=TUNE.crawl*(rush?2:1);V(rig,v.x+s.x*c,v.y+s.y*c);if(rush&&tick%4==0)pf('dust',rig.position.x,rig.position.y,1,1,34,22)};
+ if(launched&&!over){const s=down||tick<daze?null:steer(),v=rig.velocity;if(s&&v.x*s.x+v.y*s.y<TUNE.crawlMax*(rush?2:1)){const c=TUNE.crawl*(rush?2:1);V(rig,v.x+s.x*c,v.y+s.y*c);if(rush&&tick%4==0)pf('dust',rig.position.x,rig.position.y,1,1,34,22)};
   const q=rig.position,m=[460,1940,320,L.water?1420:1280];if(q.x<m[0]&&rig.velocity.x<0||q.x>m[1]&&rig.velocity.x>0)V(rig,-rig.velocity.x*.5,rig.velocity.y);if(q.y<m[2]&&rig.velocity.y<0||q.y>m[3]&&rig.velocity.y>0)V(rig,rig.velocity.x,-rig.velocity.y*.5)}
  if(!launched){Body.setPosition(rig,{x:L.start[0],y:L.start[1]});Body.setAngle(rig,aim);V(rig,0,0)}
  Engine.update(eng,1000/60);
